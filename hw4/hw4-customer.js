@@ -214,6 +214,13 @@ export default function () {
     });
 
     sleep(1);
+
+    // PUT changes the existing rating; a POST would create a second one.
+    group('change my mind', () => {
+      const res = http.put(`${BASE_URL}/api/ratings/${ratingId}`,
+        JSON.stringify({ pizza_id: pizzaId, stars: 2 }), authHeaders);
+      check(res, { 'rating changed (200)': (r) => r.status === 200 });
+    });
   }
 
   // TEMPORARY (development only): delete the rating this iteration created, so testing

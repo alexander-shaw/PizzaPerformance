@@ -230,9 +230,9 @@ export default function () {
     sleep(1);
   }
 
-  // TEMPORARY (development only): delete the rating this iteration created, so testing
-  // groups 1-3 leaves nothing behind on the shared site. Replaced by the permanent
-  // 'remove rating' group (delete, then list again) once groups 4 and 5 exist.
+  // Delete the rating this iteration created, and only that one, so a finished run
+  // leaves nothing behind on the shared site. Outside the block above, so it still
+  // runs when review or change failed after the rating was created.
   if (ratingId !== undefined) {
     group('remove rating', () => {
       const res = http.del(`${BASE_URL}/api/ratings/${ratingId}`, null, authHeaders);

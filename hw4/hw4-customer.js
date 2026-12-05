@@ -97,6 +97,7 @@ export default function () {
   let authHeaders;
   let excludedTool; // a tool name from the menu, excluded in the recommend group
   let pizzaId;      // the recommended pizza, rated in the rate group
+  let ratingId;     // the rating this iteration created, deleted before the visit ends
 
   // A group names a step of the flow.
   // With --summary-mode=full, the summary reports each group on its own.
@@ -177,5 +178,36 @@ export default function () {
   // No usable pizza: the rest of the visit depends on it.
   if (pizzaId === undefined) {
     return;
+  }
+
+  group('rate', () => {
+    const res = http.post(`${BASE_URL}/api/ratings`,
+      JSON.stringify({ pizza_id: pizzaId, stars: 5 }), authHeaders);
+
+    const ok = res.status === 201;
+    const id = ok ? safeJson(res, 'id') : undefined;
+    const stars = ok ? safeJson(res, 'stars') : undefined;
+    // Keep the rating id before any other check: cleanup needs it even if stars is wrong.
+    if (Number.isInteger(id) && id > 0) {
+      ratingId = id;
+    }
+    check(res, {
+      'rating saved (201)': (r) => r.status === 201,
+      'rating has 5 stars': () => stars === 5,
+      'rating has an id': () => ratingId !== undefined,
+    });
+  });
+
+  sleep(1);
+
+  // TEMPORARY (development only): delete the rating this iteration created, so testing
+  // groups 1-3 leaves nothing behind on the shared site. Replaced by the permanent
+  // 'remove rating' group (delete, then list again) once groups 4 and 5 exist.
+  if (ratingId !== undefined) {
+    group('remove rating', () => {
+      const res = http.del(`${BASE_URL}/api/ratings/${ratingId}`, null, authHeaders);
+      check(res, { 'rating deleted (204)': (r) => r.status === 204 }); // 204: empty body, nothing to parse
+    });
+    sleep(1);
   }
 }

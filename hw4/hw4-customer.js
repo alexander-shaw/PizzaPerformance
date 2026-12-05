@@ -82,6 +82,16 @@ function login() {
   return true;
 }
 
+// res.json(path), but undefined instead of an exception when the body is not JSON,
+// so a broken response fails its check instead of ending the iteration.
+function safeJson(res, path) {
+  try {
+    return res.json(path);
+  } catch (e) {
+    return undefined;
+  }
+}
+
 // DEFAULT FUNCTION: one iteration, run over and over by every VU.
 export default function () {
   let authHeaders;
@@ -101,6 +111,16 @@ export default function () {
     authHeaders = {
       headers: { ...JSON_HEADERS, Authorization: `token ${token}` },
     };
+
+    // Body checks start with the status, so a failed request fails them too.
+    const res = http.get(`${BASE_URL}/api/ingredients/topping`, authHeaders);
+    check(res, {
+      'toppings listed (200)': (r) => r.status === 200,
+      'toppings list is not empty': (r) => {
+        const toppings = r.status === 200 ? safeJson(r, 'ingredients') : undefined;
+        return Array.isArray(toppings) && toppings.length > 0;
+      },
+    });
   });
 
   if (!loggedIn) {

@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# IntelliJ IDEA (user-specific files)
+.idea/workspace.xml
+.idea/shelf/
+.idea/usage.statistics.xml
+out/
+
+# Node tooling (not used by k6, kept out just in case)
+node_modules/
+
+# Local k6 output files
+*.k6.json
+summary.json

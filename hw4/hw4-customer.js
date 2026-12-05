@@ -219,8 +219,15 @@ export default function () {
     group('change my mind', () => {
       const res = http.put(`${BASE_URL}/api/ratings/${ratingId}`,
         JSON.stringify({ pizza_id: pizzaId, stars: 2 }), authHeaders);
-      check(res, { 'rating changed (200)': (r) => r.status === 200 });
+      // Read stars only after a 200; ratingId is left as it is, for the delete.
+      const stars = res.status === 200 ? safeJson(res, 'stars') : undefined;
+      check(res, {
+        'rating changed (200)': (r) => r.status === 200,
+        'rating now has 2 stars': () => stars === 2,
+      });
     });
+
+    sleep(1);
   }
 
   // TEMPORARY (development only): delete the rating this iteration created, so testing

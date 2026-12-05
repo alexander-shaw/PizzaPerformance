@@ -95,6 +95,7 @@ function safeJson(res, path) {
 // DEFAULT FUNCTION: one iteration, run over and over by every VU.
 export default function () {
   let authHeaders;
+  let excludedTool; // a tool name from the menu, excluded in the recommend group
 
   // A group names a step of the flow.
   // With --summary-mode=full, the summary reports each group on its own.
@@ -121,12 +122,25 @@ export default function () {
         return Array.isArray(toppings) && toppings.length > 0;
       },
     });
+
+    // The tools list is an array of names (strings). Keep one for the recommend group.
+    const toolsRes = http.get(`${BASE_URL}/api/tools`, authHeaders);
+    const tools = toolsRes.status === 200 ? safeJson(toolsRes, 'tools') : undefined;
+    const toolsOk = check(toolsRes, {
+      'tools listed (200)': (r) => r.status === 200,
+      'tools list is not empty': () => Array.isArray(tools) && tools.length > 0,
+    });
+    if (toolsOk) {
+      excludedTool = tools[Math.floor(Math.random() * tools.length)];
+    }
   });
 
   if (!loggedIn) {
     sleep(1); // no token, no visit: pause, then try again next iteration
     return;
   }
+
+  sleep(1);
 
   // Think time: a real user pauses between actions.
   sleep(1);

@@ -140,8 +140,6 @@ export default function () {
     return;
   }
 
-  sleep(1);
-
-  // Think time: a real user pauses between actions.
+  // Think time: a real user pauses between groups (and at the end of the iteration).
   sleep(1);
 }

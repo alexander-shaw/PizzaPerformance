@@ -29,8 +29,70 @@ export const options = {
   summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],
 };
 
+// INIT CODE: each VU gets its own copy of these variables.
+// They keep their values from one iteration to the next, but VUs never share them.
+const PASSWORD = 'pizza-hw4-pass';
+let loggedIn = false; // has this VU registered and logged in yet?
+let username;         // this VU's own account name
+let token;            // this VU's login token, reused on every later request
+let registered = false; // so a failed login does not register the same account again
+
+// A fresh username per VU and per run, at most 32 characters:
+// hw4_<VU id>_<milliseconds since 1970>_<4 random chars>, e.g. hw4_3_1796514912345_k2f9 (24 chars).
+function makeUsername() {
+  const suffix = Math.random().toString(36).slice(2, 6);
+  return `hw4_${__VU}_${Date.now()}_${suffix}`;
+}
+
+// Register this VU's account (once) and log in. Returns true when token holds a login token.
+// No Authorization header here, as in 04-lifecycle.js: the customer has no token yet.
+// (The assignment says every API call needs one; registration and login are the exception.)
+function login() {
+  username = username || makeUsername();
+
+  if (!registered) {
+    const reg = http.post(`${BASE_URL}/api/users`,
+      JSON.stringify({ username, password: PASSWORD }), { headers: JSON_HEADERS });
+    registered = check(reg, { 'user registered (201)': (r) => r.status === 201 });
+    if (!registered) {
+      username = undefined; // try a fresh name next time, in case this one was taken
+      return false;
+    }
+  }
+
+  const res = http.post(`${BASE_URL}/api/users/token/login`,
+    JSON.stringify({ username, password: PASSWORD }), { headers: JSON_HEADERS });
+  if (!check(res, { 'logged in (200)': (r) => r.status === 200 })) {
+    return false;
+  }
+
+  // Read the body only after the status passed. A body that is not JSON makes
+  // res.json() throw, so catch it and let the check below fail instead of the iteration.
+  let newToken;
+  try {
+    newToken = res.json('token');
+  } catch (e) {
+    newToken = undefined;
+  }
+  if (!check(res, { 'login returned a token': () => typeof newToken === 'string' && newToken.length > 0 })) {
+    return false;
+  }
+
+  token = newToken;
+  return true;
+}
+
 // DEFAULT FUNCTION: one iteration, run over and over by every VU.
 export default function () {
+  // First iteration of this VU: register and log in. Later iterations reuse the token.
+  if (!loggedIn) {
+    loggedIn = login();
+    if (!loggedIn) {
+      sleep(1); // no token, no visit: try again next iteration
+      return;
+    }
+  }
+
   // Think time: a real user pauses between actions.
   sleep(1);
 }

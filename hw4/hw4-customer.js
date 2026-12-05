@@ -12,6 +12,15 @@ import { check, group, sleep } from 'k6';
 const BASE_URL = __ENV.BASE_URL || 'https://quickpizza.grafana.com';
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
+export const options = {
+  // Stages: how the number of VUs changes over time (average load, 100 s in total).
+  stages: [
+    { duration: '20s', target: 5 }, // ramp up from 0 to 5 VUs
+    { duration: '1m', target: 5 },  // stay at 5 VUs
+    { duration: '20s', target: 0 }, // ramp down to 0
+  ],
+};
+
 // DEFAULT FUNCTION: one iteration, run over and over by every VU.
 export default function () {
   // Think time: a real user pauses between actions.

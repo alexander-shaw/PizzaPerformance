@@ -135,11 +135,26 @@ export default function () {
     }
   });
 
-  if (!loggedIn) {
-    sleep(1); // no token, no visit: pause, then try again next iteration
+  // Think time: a real user pauses between groups (and at the end of the iteration).
+  sleep(1);
+
+  // No tool name means login or browsing failed (their checks already failed):
+  // end this iteration here. A return inside a group only leaves that group.
+  if (!excludedTool) {
     return;
   }
 
-  // Think time: a real user pauses between groups (and at the end of the iteration).
+  group('recommend', () => {
+    // What the customer will and will not eat: vegetarian, without the tool kept above.
+    const restrictions = {
+      mustBeVegetarian: true,
+      excludedTools: [excludedTool],
+    };
+    const res = http.post(`${BASE_URL}/api/pizza`, JSON.stringify(restrictions), authHeaders);
+    check(res, {
+      'pizza recommended (200)': (r) => r.status === 200,
+    });
+  });
+
   sleep(1);
 }

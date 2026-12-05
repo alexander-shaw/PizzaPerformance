@@ -84,13 +84,28 @@ function login() {
 
 // DEFAULT FUNCTION: one iteration, run over and over by every VU.
 export default function () {
-  // First iteration of this VU: register and log in. Later iterations reuse the token.
-  if (!loggedIn) {
-    loggedIn = login();
+  let authHeaders;
+
+  // A group names a step of the flow.
+  // With --summary-mode=full, the summary reports each group on its own.
+  group('browse menu', () => {
+    // First iteration of this VU: register and log in (slide 42's loggedIn pattern).
+    // Inside this group so every request belongs to one of the six groups.
     if (!loggedIn) {
-      sleep(1); // no token, no visit: try again next iteration
-      return;
+      loggedIn = login();
     }
+    if (!loggedIn) {
+      return; // no token: skip the menu, the visit ends below
+    }
+
+    authHeaders = {
+      headers: { ...JSON_HEADERS, Authorization: `token ${token}` },
+    };
+  });
+
+  if (!loggedIn) {
+    sleep(1); // no token, no visit: pause, then try again next iteration
+    return;
   }
 
   // Think time: a real user pauses between actions.

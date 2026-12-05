@@ -237,6 +237,16 @@ export default function () {
     group('remove rating', () => {
       const res = http.del(`${BASE_URL}/api/ratings/${ratingId}`, null, authHeaders);
       check(res, { 'rating deleted (204)': (r) => r.status === 204 }); // 204: empty body, nothing to parse
+
+      // List again: the deleted id must be gone. A missing or broken list fails the check,
+      // it does not count as "gone".
+      const listRes = http.get(`${BASE_URL}/api/ratings`, authHeaders);
+      const ratings = listRes.status === 200 ? safeJson(listRes, 'ratings') : undefined;
+      check(listRes, {
+        'ratings listed after delete (200)': (r) => r.status === 200,
+        'deleted rating is gone': () =>
+          Array.isArray(ratings) && !ratings.some((rating) => rating && rating.id === ratingId),
+      });
     });
     sleep(1);
   }

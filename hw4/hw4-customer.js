@@ -19,6 +19,12 @@ export const options = {
     { duration: '1m', target: 5 },  // stay at 5 VUs
     { duration: '20s', target: 0 }, // ramp down to 0
   ],
+  // Thresholds: the requirements. If any one is broken, the whole test FAILS.
+  thresholds: {
+    http_req_duration: ['p(95)<500'], // 95% of requests faster than 500 ms
+    http_req_failed: ['rate<0.01'],   // fewer than 1% of requests fail
+    checks: ['rate>0.99'],            // more than 99% of checks pass
+  },
 };
 
 // DEFAULT FUNCTION: one iteration, run over and over by every VU.

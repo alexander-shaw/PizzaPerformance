@@ -200,6 +200,22 @@ export default function () {
 
   sleep(1);
 
+  // Only with a rating to look for. Cleanup below still runs either way.
+  if (ratingId !== undefined) {
+    group('review my ratings', () => {
+      const res = http.get(`${BASE_URL}/api/ratings`, authHeaders);
+      const ratings = res.status === 200 ? safeJson(res, 'ratings') : undefined;
+      check(res, {
+        'ratings listed (200)': (r) => r.status === 200,
+        // The list can hold other ratings too: look for this iteration's id.
+        'new rating is in the list': () =>
+          Array.isArray(ratings) && ratings.some((rating) => rating && rating.id === ratingId),
+      });
+    });
+
+    sleep(1);
+  }
+
   // TEMPORARY (development only): delete the rating this iteration created, so testing
   // groups 1-3 leaves nothing behind on the shared site. Replaced by the permanent
   // 'remove rating' group (delete, then list again) once groups 4 and 5 exist.

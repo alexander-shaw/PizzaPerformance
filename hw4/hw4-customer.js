@@ -96,6 +96,7 @@ function safeJson(res, path) {
 export default function () {
   let authHeaders;
   let excludedTool; // a tool name from the menu, excluded in the recommend group
+  let pizzaId;      // the recommended pizza, rated in the rate group
 
   // A group names a step of the flow.
   // With --summary-mode=full, the summary reports each group on its own.
@@ -157,13 +158,24 @@ export default function () {
     const ok = res.status === 200;
     const vegetarian = ok ? safeJson(res, 'vegetarian') : undefined;
     const tool = ok ? safeJson(res, 'pizza.tool') : undefined;
-    check(res, {
+    const id = ok ? safeJson(res, 'pizza.id') : undefined;
+    const passed = check(res, {
       'pizza recommended (200)': (r) => r.status === 200,
       'pizza is vegetarian': () => vegetarian === true,
       'pizza avoids the excluded tool': () =>
         typeof tool === 'string' && tool.length > 0 && tool !== excludedTool,
+      'pizza has an id': () => Number.isInteger(id) && id > 0,
     });
+    // Keep the id only for a pizza that passed every check; otherwise nothing gets rated.
+    if (passed) {
+      pizzaId = id;
+    }
   });
 
   sleep(1);
+
+  // No usable pizza: the rest of the visit depends on it.
+  if (pizzaId === undefined) {
+    return;
+  }
 }

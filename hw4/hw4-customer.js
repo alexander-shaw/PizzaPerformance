@@ -151,8 +151,17 @@ export default function () {
       excludedTools: [excludedTool],
     };
     const res = http.post(`${BASE_URL}/api/pizza`, JSON.stringify(restrictions), authHeaders);
+
+    // Parse the body only after a 200. vegetarian sits at the top of the response,
+    // next to pizza (not inside it); the tool is pizza.tool.
+    const ok = res.status === 200;
+    const vegetarian = ok ? safeJson(res, 'vegetarian') : undefined;
+    const tool = ok ? safeJson(res, 'pizza.tool') : undefined;
     check(res, {
       'pizza recommended (200)': (r) => r.status === 200,
+      'pizza is vegetarian': () => vegetarian === true,
+      'pizza avoids the excluded tool': () =>
+        typeof tool === 'string' && tool.length > 0 && tool !== excludedTool,
     });
   });
 

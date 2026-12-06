@@ -36,6 +36,11 @@ export const options = {
 // The default function is one ITERATION.
 // Each VU runs it again and again until the test ends.
 export default function () {
+  // The request body: the customer only asks for a vegetarian pizza.
+  const restrictions = {
+    mustBeVegetarian: true,
+  };
+
   // QuickPizza wants an Authorization header on every API call.
   // The anonymous token from class: no registration or login needed.
   const params = {
@@ -44,6 +49,12 @@ export default function () {
       Authorization: 'token abcdef0123456789',
     },
   };
+
+  const res = http.post(`${BASE_URL}/api/pizza`, JSON.stringify(restrictions), params);
+
+  check(res, {
+    'pizza recommended (200)': (r) => r.status === 200,
+  });
 
   // Think time: a real user pauses between actions.
   sleep(1);

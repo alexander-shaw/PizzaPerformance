@@ -1,0 +1,241 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: hw4-customer.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 1 VUs  00m01.0s/10m0s  0/1 shared iters
+
+running (00m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 1 VUs  00m02.0s/10m0s  0/1 shared iters
+
+running (00m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 1 VUs  00m03.0s/10m0s  0/1 shared iters
+
+running (00m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 1 VUs  00m04.0s/10m0s  0/1 shared iters
+
+running (00m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 1 VUs  00m05.0s/10m0s  0/1 shared iters
+
+running (00m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 1 VUs  00m06.0s/10m0s  0/1 shared iters
+
+running (00m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 1 VUs  00m07.0s/10m0s  0/1 shared iters
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)<500' p(95)=134.71ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 21      2.911138/s
+    checks_succeeded...: 100.00% 21 out of 21
+    checks_failed......: 0.00%   0 out of 21
+
+    ✓ user registered (201)
+    ✓ logged in (200)
+    ✓ login returned a token
+    ✓ toppings listed (200)
+    ✓ toppings list is not empty
+    ✓ tools listed (200)
+    ✓ tools list is not empty
+    ✓ pizza recommended (200)
+    ✓ pizza is vegetarian
+    ✓ pizza avoids the excluded tool
+    ✓ pizza has an id
+    ✓ rating saved (201)
+    ✓ rating has 5 stars
+    ✓ rating has an id
+    ✓ ratings listed (200)
+    ✓ new rating is in the list
+    ✓ rating changed (200)
+    ✓ rating now has 2 stars
+    ✓ rating deleted (204)
+    ✓ ratings listed after delete (200)
+    ✓ deleted rating is gone
+
+    HTTP
+    http_req_blocked...............: avg=28.44ms  min=0s      med=1µs     max=284.43ms p(90)=28.44ms  p(95)=156.43ms p(99)=258.83ms
+    http_req_connecting............: avg=11.93ms  min=0s      med=0s      max=119.36ms p(90)=11.93ms  p(95)=65.64ms  p(99)=108.61ms
+    http_req_duration..............: avg=91.37ms  min=56.4ms  med=77.79ms max=135.68ms p(90)=133.74ms p(95)=134.71ms p(99)=135.49ms
+      { expected_response:true }...: avg=91.37ms  min=56.4ms  med=77.79ms max=135.68ms p(90)=133.74ms p(95)=134.71ms p(99)=135.49ms
+    http_req_failed................: 0.00%  0 out of 10
+    http_req_receiving.............: avg=81.4µs   min=44µs    med=76µs    max=134µs    p(90)=125.9µs  p(95)=129.95µs p(99)=133.19µs
+    http_req_sending...............: avg=238.69µs min=114µs   med=255µs   max=376µs    p(90)=367.9µs  p(95)=371.95µs p(99)=375.19µs
+    http_req_tls_handshaking.......: avg=7.34ms   min=0s      med=0s      max=73.42ms  p(90)=7.34ms   p(95)=40.38ms  p(99)=66.81ms 
+    http_req_waiting...............: avg=91.05ms  min=56.08ms med=77.48ms max=135.23ms p(90)=133.28ms p(95)=134.26ms p(99)=135.03ms
+    http_reqs......................: 10     1.386256/s
+
+    EXECUTION
+    iteration_duration.............: avg=7.21s    min=7.21s   med=7.21s   max=7.21s    p(90)=7.21s    p(95)=7.21s    p(99)=7.21s   
+    iterations.....................: 1      0.138626/s
+    vus............................: 1      min=1       max=1
+    vus_max........................: 1      min=1       max=1
+
+    NETWORK
+    data_received..................: 12 kB  1.6 kB/s
+    data_sent......................: 4.6 kB 644 B/s
+
+
+  █ GROUP: browse menu 
+
+    checks_total.......: 7       0.970379/s
+    checks_succeeded...: 100.00% 7 out of 7
+    checks_failed......: 0.00%   0 out of 7
+
+    ✓ user registered (201)
+    ✓ logged in (200)
+    ✓ login returned a token
+    ✓ toppings listed (200)
+    ✓ toppings list is not empty
+    ✓ tools listed (200)
+    ✓ tools list is not empty
+
+    HTTP
+    http_req_blocked...........: avg=71.1ms   min=0s      med=500ns    max=284.43ms p(90)=199.1ms  p(95)=241.76ms p(99)=275.9ms 
+    http_req_connecting........: avg=29.84ms  min=0s      med=0s       max=119.36ms p(90)=83.55ms  p(95)=101.45ms p(99)=115.77ms
+    http_req_duration..........: avg=111.97ms min=63.75ms med=124.22ms max=135.68ms p(90)=132.67ms p(95)=134.17ms p(99)=135.38ms
+    http_req_failed............: 0.00% 0 out of 4
+    http_req_receiving.........: avg=97.25µs  min=75µs    med=94.5µs   max=125µs    p(90)=116.6µs  p(95)=120.8µs  p(99)=124.16µs
+    http_req_sending...........: avg=211.75µs min=114µs   med=203.5µs  max=326µs    p(90)=309.5µs  p(95)=317.75µs p(99)=324.35µs
+    http_req_tls_handshaking...: avg=18.35ms  min=0s      med=0s       max=73.42ms  p(90)=51.39ms  p(95)=62.41ms  p(99)=71.22ms 
+    http_req_waiting...........: avg=111.66ms min=63.52ms med=123.94ms max=135.23ms p(90)=132.29ms p(95)=133.76ms p(99)=134.93ms
+    http_reqs..................: 4     0.554503/s
+
+
+  █ GROUP: recommend 
+
+    checks_total.......: 4       0.554503/s
+    checks_succeeded...: 100.00% 4 out of 4
+    checks_failed......: 0.00%   0 out of 4
+
+    ✓ pizza recommended (200)
+    ✓ pizza is vegetarian
+    ✓ pizza avoids the excluded tool
+    ✓ pizza has an id
+
+    HTTP
+    http_req_blocked...........: avg=1µs      min=1µs      med=1µs      max=1µs      p(90)=1µs      p(95)=1µs      p(99)=1µs     
+    http_req_connecting........: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+    http_req_duration..........: avg=133.52ms min=133.52ms med=133.52ms max=133.52ms p(90)=133.52ms p(95)=133.52ms p(99)=133.52ms
+    http_req_failed............: 0.00% 0 out of 1
+    http_req_receiving.........: avg=77µs     min=77µs     med=77µs     max=77µs     p(90)=77µs     p(95)=77µs     p(99)=77µs    
+    http_req_sending...........: avg=376µs    min=376µs    med=376µs    max=376µs    p(90)=376µs    p(95)=376µs    p(99)=376µs   
+    http_req_tls_handshaking...: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+    http_req_waiting...........: avg=133.07ms min=133.07ms med=133.07ms max=133.07ms p(90)=133.07ms p(95)=133.07ms p(99)=133.07ms
+    http_reqs..................: 1     0.138626/s
+
+
+  █ GROUP: rate 
+
+    checks_total.......: 3       0.415877/s
+    checks_succeeded...: 100.00% 3 out of 3
+    checks_failed......: 0.00%   0 out of 3
+
+    ✓ rating saved (201)
+    ✓ rating has 5 stars
+    ✓ rating has an id
+
+    HTTP
+    http_req_blocked...........: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s      p(99)=0s     
+    http_req_connecting........: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s      p(99)=0s     
+    http_req_duration..........: avg=91.03ms min=91.03ms med=91.03ms max=91.03ms p(90)=91.03ms p(95)=91.03ms p(99)=91.03ms
+    http_req_failed............: 0.00% 0 out of 1
+    http_req_receiving.........: avg=44µs    min=44µs    med=44µs    max=44µs    p(90)=44µs    p(95)=44µs    p(99)=44µs   
+    http_req_sending...........: avg=367µs   min=367µs   med=367µs   max=367µs   p(90)=367µs   p(95)=367µs   p(99)=367µs  
+    http_req_tls_handshaking...: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s      p(99)=0s     
+    http_req_waiting...........: avg=90.62ms min=90.62ms med=90.62ms max=90.62ms p(90)=90.62ms p(95)=90.62ms p(99)=90.62ms
+    http_reqs..................: 1     0.138626/s
+
+
+  █ GROUP: review my ratings 
+
+    checks_total.......: 2       0.277251/s
+    checks_succeeded...: 100.00% 2 out of 2
+    checks_failed......: 0.00%   0 out of 2
+
+    ✓ ratings listed (200)
+    ✓ new rating is in the list
+
+    HTTP
+    http_req_blocked...........: avg=1µs     min=1µs     med=1µs     max=1µs     p(90)=1µs     p(95)=1µs     p(99)=1µs    
+    http_req_connecting........: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s      p(99)=0s     
+    http_req_duration..........: avg=64.55ms min=64.55ms med=64.55ms max=64.55ms p(90)=64.55ms p(95)=64.55ms p(99)=64.55ms
+    http_req_failed............: 0.00% 0 out of 1
+    http_req_receiving.........: avg=49µs    min=49µs    med=49µs    max=49µs    p(90)=49µs    p(95)=49µs    p(99)=49µs   
+    http_req_sending...........: avg=168µs   min=168µs   med=168µs   max=168µs   p(90)=168µs   p(95)=168µs   p(99)=168µs  
+    http_req_tls_handshaking...: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s      p(99)=0s     
+    http_req_waiting...........: avg=64.34ms min=64.34ms med=64.34ms max=64.34ms p(90)=64.34ms p(95)=64.34ms p(99)=64.34ms
+    http_reqs..................: 1     0.138626/s
+
+
+  █ GROUP: change my mind 
+
+    checks_total.......: 2       0.277251/s
+    checks_succeeded...: 100.00% 2 out of 2
+    checks_failed......: 0.00%   0 out of 2
+
+    ✓ rating changed (200)
+    ✓ rating now has 2 stars
+
+    HTTP
+    http_req_blocked...........: avg=1µs     min=1µs     med=1µs     max=1µs     p(90)=1µs     p(95)=1µs     p(99)=1µs    
+    http_req_connecting........: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s      p(99)=0s     
+    http_req_duration..........: avg=56.4ms  min=56.4ms  med=56.4ms  max=56.4ms  p(90)=56.4ms  p(95)=56.4ms  p(99)=56.4ms 
+    http_req_failed............: 0.00% 0 out of 1
+    http_req_receiving.........: avg=73µs    min=73µs    med=73µs    max=73µs    p(90)=73µs    p(95)=73µs    p(99)=73µs   
+    http_req_sending...........: avg=247µs   min=247µs   med=247µs   max=247µs   p(90)=247µs   p(95)=247µs   p(99)=247µs  
+    http_req_tls_handshaking...: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s      p(99)=0s     
+    http_req_waiting...........: avg=56.08ms min=56.08ms med=56.08ms max=56.08ms p(90)=56.08ms p(95)=56.08ms p(99)=56.08ms
+    http_reqs..................: 1     0.138626/s
+
+
+  █ GROUP: remove rating 
+
+    checks_total.......: 3       0.415877/s
+    checks_succeeded...: 100.00% 3 out of 3
+    checks_failed......: 0.00%   0 out of 3
+
+    ✓ rating deleted (204)
+    ✓ ratings listed after delete (200)
+    ✓ deleted rating is gone
+
+    HTTP
+    http_req_blocked...........: avg=1µs     min=1µs     med=1µs     max=1µs     p(90)=1µs     p(95)=1µs     p(99)=1µs     
+    http_req_connecting........: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s      p(99)=0s      
+    http_req_duration..........: avg=60.17ms min=56.8ms  med=60.17ms max=63.53ms p(90)=62.86ms p(95)=63.19ms p(99)=63.46ms 
+    http_req_failed............: 0.00% 0 out of 2
+    http_req_receiving.........: avg=91µs    min=48µs    med=91µs    max=134µs   p(90)=125.4µs p(95)=129.7µs p(99)=133.14µs
+    http_req_sending...........: avg=191µs   min=119µs   med=191µs   max=263µs   p(90)=248.6µs p(95)=255.8µs p(99)=261.56µs
+    http_req_tls_handshaking...: avg=0s      min=0s      med=0s      max=0s      p(90)=0s      p(95)=0s      p(99)=0s      
+    http_req_waiting...........: avg=59.89ms min=56.49ms med=59.89ms max=63.28ms p(90)=62.6ms  p(95)=62.94ms p(99)=63.21ms 
+    http_reqs..................: 2     0.277251/s
+
+
+
+
+running (00m07.2s), 0/1 VUs, 1 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  00m07.2s/10m0s  1/1 shared iters
+exit code: 0

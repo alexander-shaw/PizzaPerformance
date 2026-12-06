@@ -67,3 +67,18 @@ Copy each end-of-test summary, exactly as printed, into `hw4-results.txt`.
 
 Paste the commands and real output into the AI log (`logs/`). Write your own
 observations; never invent results.
+
+## 5. Official runs, captured
+
+`zsh testing/run-official.sh` (from `hw4/`) runs the customer script, then the spike
+script, against the public site. It clears `BASE_URL` and `K6_*` variables first, so
+nothing can change the target or the stages. It saves into `testing/official-<timestamp>/`:
+`k6-version.txt`, `<name>-summary.txt` (as printed), `<name>-exit-code.txt` (0 or 99),
+and `customer.k6.json` (every metric sample, including `group_duration` for each group).
+
+Average `group_duration` per group from the JSON:
+
+```
+jq -r 'select(.type=="Point" and .metric=="group_duration") | [.data.tags.group, .data.value] | @tsv' testing/official-*/customer.k6.json \
+  | awk -F'\t' '{s[$1]+=$2; n[$1]++} END {for (g in s) printf "%s\t%.1f ms avg over %d\n", g, s[g]/n[g], n[g]}'
+```

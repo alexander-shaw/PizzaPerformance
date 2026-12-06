@@ -1,0 +1,69 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: hw4-spike.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 1 VUs  00m01.0s/10m0s  0/1 shared iters
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)<1000' p(95)=121.22ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2       1.778089/s
+    checks_succeeded...: 100.00% 2 out of 2
+    checks_failed......: 0.00%   0 out of 2
+
+    ✓ pizza recommended (200)
+    ✓ pizza is vegetarian
+
+    HTTP
+    http_req_blocked...............: avg=1.88ms   min=1.88ms   med=1.88ms   max=1.88ms   p(90)=1.88ms   p(95)=1.88ms   p(99)=1.88ms  
+    http_req_connecting............: avg=164µs    min=164µs    med=164µs    max=164µs    p(90)=164µs    p(95)=164µs    p(99)=164µs   
+    http_req_duration..............: avg=121.22ms min=121.22ms med=121.22ms max=121.22ms p(90)=121.22ms p(95)=121.22ms p(99)=121.22ms
+      { expected_response:true }...: avg=121.22ms min=121.22ms med=121.22ms max=121.22ms p(90)=121.22ms p(95)=121.22ms p(99)=121.22ms
+    http_req_failed................: 0.00% 0 out of 1
+    http_req_receiving.............: avg=135µs    min=135µs    med=135µs    max=135µs    p(90)=135µs    p(95)=135µs    p(99)=135µs   
+    http_req_sending...............: avg=26µs     min=26µs     med=26µs     max=26µs     p(90)=26µs     p(95)=26µs     p(99)=26µs    
+    http_req_tls_handshaking.......: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+    http_req_waiting...............: avg=121.05ms min=121.05ms med=121.05ms max=121.05ms p(90)=121.05ms p(95)=121.05ms p(99)=121.05ms
+    http_reqs......................: 1     0.889045/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.12s    min=1.12s    med=1.12s    max=1.12s    p(90)=1.12s    p(95)=1.12s    p(99)=1.12s   
+    iterations.....................: 1     0.889045/s
+    vus............................: 1     min=1      max=1
+    vus_max........................: 1     min=1      max=1
+
+    NETWORK
+    data_received..................: 865 B 769 B/s
+    data_sent......................: 196 B 174 B/s
+
+
+
+
+running (00m01.1s), 0/1 VUs, 1 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  00m01.1s/10m0s  1/1 shared iters
+exit code: 0

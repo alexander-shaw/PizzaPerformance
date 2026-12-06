@@ -1,0 +1,115 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: hw4-customer.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 4 iterations shared among 2 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m01.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 2 VUs  00m01.0s/10m0s  0/4 shared iters
+
+running (00m02.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 2 VUs  00m02.0s/10m0s  0/4 shared iters
+
+running (00m03.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 2 VUs  00m03.0s/10m0s  0/4 shared iters
+
+running (00m04.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 2 VUs  00m04.0s/10m0s  0/4 shared iters
+
+running (00m05.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 2 VUs  00m05.0s/10m0s  0/4 shared iters
+
+running (00m06.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 2 VUs  00m06.0s/10m0s  0/4 shared iters
+
+running (00m07.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+default   [  50% ] 2 VUs  00m07.0s/10m0s  2/4 shared iters
+
+running (00m08.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+default   [  50% ] 2 VUs  00m08.0s/10m0s  2/4 shared iters
+
+running (00m09.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+default   [  50% ] 2 VUs  00m09.0s/10m0s  2/4 shared iters
+
+running (00m10.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+default   [  50% ] 2 VUs  00m10.0s/10m0s  2/4 shared iters
+
+running (00m11.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+default   [  50% ] 2 VUs  00m11.0s/10m0s  2/4 shared iters
+
+running (00m12.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+default   [  50% ] 2 VUs  00m12.0s/10m0s  2/4 shared iters
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)<500' p(95)=91.81ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 78      6.289221/s
+    checks_succeeded...: 100.00% 78 out of 78
+    checks_failed......: 0.00%   0 out of 78
+
+    ✓ user registered (201)
+    ✓ logged in (200)
+    ✓ login returned a token
+    ✓ toppings listed (200)
+    ✓ toppings list is not empty
+    ✓ tools listed (200)
+    ✓ tools list is not empty
+    ✓ pizza recommended (200)
+    ✓ pizza is vegetarian
+    ✓ pizza avoids the excluded tool
+    ✓ pizza has an id
+    ✓ rating saved (201)
+    ✓ rating has 5 stars
+    ✓ rating has an id
+    ✓ ratings listed (200)
+    ✓ new rating is in the list
+    ✓ rating changed (200)
+    ✓ rating now has 2 stars
+    ✓ rating deleted (204)
+    ✓ ratings listed after delete (200)
+    ✓ deleted rating is gone
+
+    HTTP
+    http_req_duration..............: avg=19.75ms min=640µs med=3.41ms max=101.8ms p(90)=83.44ms p(95)=91.81ms p(99)=98.77ms
+      { expected_response:true }...: avg=19.75ms min=640µs med=3.41ms max=101.8ms p(90)=83.44ms p(95)=91.81ms p(99)=98.77ms
+    http_req_failed................: 0.00%  0 out of 36
+    http_reqs......................: 36     2.902717/s
+
+    EXECUTION
+    iteration_duration.............: avg=6.18s   min=6.06s med=6.2s   max=6.28s   p(90)=6.27s   p(95)=6.27s   p(99)=6.28s  
+    iterations.....................: 4      0.322524/s
+    vus............................: 2      min=2       max=2
+    vus_max........................: 2      min=2       max=2
+
+    NETWORK
+    data_received..................: 17 kB  1.4 kB/s
+    data_sent......................: 6.4 kB 516 B/s
+
+
+
+
+running (00m12.4s), 0/2 VUs, 4 complete and 0 interrupted iterations
+default ✓ [ 100% ] 2 VUs  00m12.4s/10m0s  4/4 shared iters
+exit code: 0

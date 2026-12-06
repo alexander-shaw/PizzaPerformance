@@ -52,8 +52,21 @@ export default function () {
 
   const res = http.post(`${BASE_URL}/api/pizza`, JSON.stringify(restrictions), params);
 
+  // Check the status AND the body: a 200 with the wrong pizza is still a bug.
+  // vegetarian sits at the top of the response, next to pizza. The body is read only
+  // after a 200, and a body that is not JSON fails the check instead of the iteration.
   check(res, {
     'pizza recommended (200)': (r) => r.status === 200,
+    'pizza is vegetarian': (r) => {
+      if (r.status !== 200) {
+        return false;
+      }
+      try {
+        return r.json('vegetarian') === true;
+      } catch (e) {
+        return false;
+      }
+    },
   });
 
   // Think time: a real user pauses between actions.

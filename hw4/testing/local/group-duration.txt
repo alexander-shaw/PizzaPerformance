@@ -1,0 +1,8 @@
+group_duration per group (ms), from testing/local/customer.k6.json (local run, BASE_URL=http://localhost:3333); p95 by nearest rank
+group                    n       avg       med       p95       max
+browse menu             68     19.22      6.24    174.90    190.19
+recommend               68     65.58     60.55    110.59    140.89
+rate                    68      4.71      4.14      8.46     15.56
+review my ratings       68      3.54      3.15      7.24     12.49
+change my mind          68      4.22      3.55      6.40     19.61
+remove rating           68      6.62      5.67     10.67     39.96

@@ -26,8 +26,15 @@ CPT_S 422 Homework 4: k6 performance tests for QuickPizza. Work lives in `hw4/`;
 
 ## AI logs
 
-Follow `hw4/logs/README.md`: verbatim logs only, 10 prompts per `HH-MM.md` file,
-never overwrite, never fabricate conversations or test results.
+The student captures AI conversations: they export them and import them into
+`hw4/logs/` with their own tool. Agents do not create, reconstruct or audit log
+content unless asked, and never fabricate conversations or test results.
+
+## Working style
+
+Implement only the requested step, then stop so the student can review and test it.
+Each reply covers: the changes made, the files touched, verification results, and any
+remaining issues.
 
 ## Shared public site
 

@@ -297,4 +297,47 @@ Customer group_duration per group (ms), computed from the run's k6 JSON output
 Answer
 ================================================================================
 
-The slowest customer group was browse menu (average group_duration 176.20 ms, P95 528.04 ms), partly because each VU's first visit also registers and logs in inside that group; recommend came next at 150.48 ms. Under the spike, P95 rose from 157.17 ms to 211.70 ms (+54.53 ms, +34.7%) and stayed well under its 1000 ms threshold, although the spike measures only POST /api/pizza at up to 20 VUs while the customer P95 covers the whole visit at 5 VUs. The customer run failed its checks (83.73%) and http_req_failed (18.18%) thresholds because in 46 of 62 iterations the rating just created (201) was missing from the customer's own list and its PUT and DELETE returned 403; since every rating save succeeded and the 1-VU smoke tests passed, we think the shared public site answered those follow-up requests from a server that did not have the new rating, rather than a fault in the script.
+The slowest customer group was browse menu (average group_duration 176.20 ms, P95 528.04 ms), partly because each VU's first visit also registers and logs in inside that group; recommend came next at 150.48 ms. Under the spike, P95 rose from 157.17 ms to 211.70 ms (+54.53 ms, +34.7%) and stayed well under its 1000 ms threshold, although the spike measures only POST /api/pizza at up to 20 VUs while the customer P95 covers the whole visit at 5 VUs. The customer run failed its checks (83.73%) and http_req_failed (18.18%) thresholds because in 46 of 62 iterations the rating just created (201) was missing from the customer's own list and its PUT and DELETE returned 403; one possible explanation, not confirmed, is inconsistent server-side state on the shared site (follow-up requests answered by a server that did not have the new rating), since every rating save succeeded and the same flow passed every check in a full-profile run against the local QuickPizza container (see the notes below).
+
+================================================================================
+Supplemental notes (not part of the graded summaries above)
+================================================================================
+
+1. Unsuccessful rating deletions on the public site
+   In the official customer run, 62 ratings were created (POST /api/ratings, 201) but only
+   16 were deleted (DELETE 204); the other 46 DELETE requests returned 403, as did the 46 PUT
+   requests in the same iterations (testing/official/rating-lifecycle.txt). Those 46 ratings
+   were probably left on the public site. They could not be removed afterwards: each VU's
+   token existed only in memory during the run, and the generated usernames were not
+   recorded. No further customer load test was run against the public site, so as not to
+   leave more behind.
+
+2. Possible cause of the public failures (not confirmed)
+   Inconsistent server-side state on the shared deployment is one possible explanation. The
+   local runs below support the script being correct, because the same flow passed every
+   check and deleted every rating it created. But the local shop is a single container on
+   this machine, so it cannot show what happened inside the public deployment.
+
+   Local verification: complete configured stages, BASE_URL=http://localhost:3333,
+   ghcr.io/grafana/quickpizza-local:latest, run 2026-12-05 (evidence in testing/local/):
+
+   | Script          | P50 (med) | P95       | P99       | Error rate    | Requests/s | Checks                 | Every threshold passed? |
+   | --------------- | --------: | --------: | --------: | ------------: | ---------: | ---------------------- | ----------------------- |
+   | hw4-customer.js |   3.08 ms |  82.56 ms | 107.29 ms | 0.00% (0/554) |     5.45/s | 100.00% (1239 of 1239) | Yes; exit 0             |
+   | hw4-spike.js    |  66.38 ms | 111.79 ms | 120.55 ms | 0.00% (0/886) |     8.02/s | 100.00% (1772 of 1772) | Yes; exit 0             |
+
+   Local customer rating requests: 68 POST 201, 68 PUT 200, 68 DELETE 204, so every
+   rating created was deleted (testing/local/rating-lifecycle.txt). These local numbers
+   measure a container on the same machine, not the public site, and are not comparable
+   with the official results.
+
+3. Implementation difference between the recorded runs
+   The official public runs above used hw4-customer.js as of commit a6ff916. After them,
+   commit 1f05ec2 changed the check 'deleted rating is gone' so that it also requires the
+   DELETE to have returned 204. Before that change, a rating missing from the list passed
+   as "gone" even when its DELETE failed: in the official run the check passed 62 of 62
+   times, including the 46 iterations whose DELETE returned 403. With the corrected check,
+   those 46 checks would have counted as failures. The official summaries are kept exactly
+   as recorded with the earlier version. The local runs used the corrected script
+   (before/after demonstration: testing/local/deletion-check-*.txt). hw4-spike.js did not
+   change between the official and local runs.

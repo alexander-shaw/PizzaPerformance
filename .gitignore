@@ -14,6 +14,5 @@ node_modules/
 *.k6.json
 summary.json
 
-# AI logs and raw conversation exports stay local (public repo); only the README is tracked.
-hw4/logs/*
-!hw4/logs/README.md
+# AI logs and raw conversation exports stay local (public repo).
+hw4/logs/

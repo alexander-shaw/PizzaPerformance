@@ -1,79 +1,66 @@
-# AI Logs — CPT_S 422 Homework 4 (k6 Performance Testing)
+# AI Logs: CPT_S 422 Homework 4 (k6 Performance Testing)
 
-This folder holds the full AI conversations used to build `hw4-customer.js` and
-`hw4-spike.js`. The assignment counts these logs as part of the submission
-("the full conversations with every AI tool you use for this homework").
+The assignment asks for "the full conversations with every AI tool you use for this
+homework" as PDF, Word or Markdown. This folder is where those Markdown logs are
+built, **on your machine only**: the repository is public, so `.gitignore` keeps
+everything here except this README out of Git. Submit the generated `.md` files
+directly to Canvas.
 
 ## Rules
 
-1. **Verbatim only.** Every log contains the actual user prompts and the complete
-   AI responses, including tool calls, commands, command output and test
-   observations. Nothing is summarized, invented or edited after the fact.
-2. **10 prompts per file.** Each completed log file contains exactly 10 actual
-   user prompts, each followed by the AI's full response. After the 10th prompt,
-   the next prompt starts a new file.
-3. **File names.** `HH-MM.md`: the local time, in 24-hour format, when the file
-   was created, for example `15-35.md`. Get it with `date +%H-%M`. If that name
-   already exists, wait a minute and use the new time. Never reuse a name.
-4. **Never overwrite.** Existing log files are only ever appended to, and only
-   while they still have fewer than 10 prompts. Completed files are never edited.
-5. **Keep everything.** Debugging, clarification, failed runs and corrections
-   stay in the log. They show the step-by-step work the assignment requires.
-6. **Student observations are written by the student.** The AI does not write
-   observations, run results or opinions on the student's behalf. Paste k6
-   output exactly as k6 printed it.
-7. **ChatGPT planning conversations** go in `chatgpt/` (see below).
+1. **Verbatim only.** The logs hold the actual prompts and the complete AI replies,
+   including tool calls, commands and output, exactly as exported. Nothing is
+   summarized, reconstructed or invented.
+2. **10 prompts per file.** Every completed log file holds exactly 10 user prompts,
+   each followed by its reply. The last file may hold fewer.
+3. **File names:** `HH-MM-SS.md`, the local time the file was created
+   (for example `15-35-07.md`).
+4. **Never overwrite.** Files are only appended to, and only while they hold fewer
+   than 10 prompts.
+5. **Nothing is dropped.** If an export is missing a reply (or has an empty one), the
+   import stops and lists the entry. Fix the export; do not import around it.
+6. **Student observations are the student's.** The AI does not write observations,
+   results or opinions for you. k6 output stays exactly as k6 printed it.
 
-## Manual export procedure (Claude Code)
+`tools/logtool.py` applies rules 2 to 5; see `tools/README.md` for its details.
 
-Automatic verbatim capture is not set up, so export by hand:
+## Procedure
 
-1. Every 10 prompts (and at the end of every session), export the conversation:
-   - **Claude Code CLI:** run `/export` and choose to save to a file or copy to the
-     clipboard.
-   - **VS Code extension:** if your version has no export option, copy the
-     conversation from the chat panel, and expand the collapsed tool calls and
-     outputs first so they get copied too.
-2. Create the file: `touch "logs/$(date +%H-%M).md"`. Check first that no file
-   with that name exists (`ls logs/`).
-3. Paste the 10 prompt/response pairs into the file, using the template below.
-4. If a session ends partway through a block of 10, keep that file open. Append
-   the next prompts to it until it holds 10, then start a new file.
-5. Add a row for the file to the index at the bottom of this README.
+1. **Export the conversation** at the end of each session (and before a long one is
+   compacted):
+   - Claude Code CLI: `/export`, then save to a file. In the VS Code extension, resume
+     the session in a terminal with `claude --resume` and export there.
+   - ChatGPT: open the conversation, select all, copy, and paste into a text file.
+     Each message must start with `You said:` or `ChatGPT said:` (ChatGPT's own
+     labels when copied).
+2. **Save the raw export** under `hw4/logs/exports/` (ignored by Git), for example
+   `exports/claude-2026-12-05.txt` or `exports/chatgpt-plan.txt`.
+3. **Check it** (writes nothing):
 
-### Template for a log file
+   ```
+   python3 tools/logtool.py check hw4/logs/exports/claude-2026-12-05.txt
+   ```
 
-```markdown
-# AI Log HH-MM
-Tool: Claude Code (model: ...)   Date: YYYY-MM-DD
+   Every incomplete entry is listed with its line in the export and the first line of
+   its prompt. Re-export or correct the export until `check` reports OK.
+4. **Import** the exports in conversation order (Claude Code and ChatGPT alike):
 
-## Prompt 1
-<exact user prompt>
+   ```
+   python3 tools/logtool.py import hw4/logs/exports/chatgpt-plan.txt hw4/logs/exports/claude-2026-12-05.txt
+   ```
 
-### Response 1
-<complete AI response, including tool calls, commands and outputs>
+5. **Validate** the log files:
 
-... (through Prompt 10 / Response 10)
-```
+   ```
+   python3 tools/logtool.py validate
+   ```
 
-## ChatGPT conversations (`chatgpt/`)
+6. **Submit** every `hw4/logs/HH-MM-SS.md` file, in name order (or convert them to one PDF).
 
-These are the conversations used to prepare the development plan. Export them
-from ChatGPT one of two ways:
+## Status
 
-- Open each conversation, select all of it, copy it, and paste it into
-  `chatgpt/<YYYY-MM-DD>-<short-topic>.md`. You can also use the
-  "Share → Copy link" text, but save the full text locally, because links can
-  expire.
-- Or go to Settings → Data controls → Export data, and copy the relevant
-  conversations from the export's `chat.html` into Markdown files here.
-
-ChatGPT logs keep their original content. The 10-prompts-per-file rule applies
-to the Claude Code logs. If you want the ChatGPT logs to follow it as well,
-split them into `HH-MM.md` files the same way.
-
-## Index
-
-| File | Tool | Prompts | Status | Notes |
-| --- | --- | ---: | --- | --- |
-| | | | | |
+- **No log files have been generated yet.**
+- The first Claude Code export, `hw4/logs/session-1`, had 99 prompts, but 37 of them
+  had no reply in the export. It is no longer in this folder and was never imported,
+  so a complete re-export is still needed.
+- No ChatGPT exports have been supplied yet.

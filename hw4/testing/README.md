@@ -1,84 +1,82 @@
-# HW4 development testing procedure
+# HW4 testing: procedure and evidence
 
-Commands below assume the terminal is in `hw4/` (IntelliJ: View → Tool Windows →
-Terminal, then `cd hw4`). Nothing here has been run yet.
-
-## Prerequisites (macOS, per examples/NOTES.md)
-
-- k6: `brew install k6`, then `k6 version` (professor checked v1.8.2 and v2.2.0).
-- Docker Desktop is already installed and running. Pull the local shop once:
-  `docker pull ghcr.io/grafana/quickpizza-local:latest`
+Commands assume the terminal is in `hw4/` (IntelliJ: View → Tool Windows → Terminal,
+then `cd hw4`). Every file listed below holds real k6 output. Nothing in it was
+edited, except that the derived tables were computed from k6's JSON output.
 
 ## Limits (never exceed)
 
 - `hw4-customer.js`: at most 5 VUs. `hw4-spike.js`: at most 20 VUs.
 - No stress, soak or breakpoint runs against https://quickpizza.grafana.com.
-- Intentional failures (delay, fail rate) only against the local Docker shop.
+- Intentional failures only against the local Docker shop.
+- **No more customer load runs against the public site:** the official run got 403s and
+  probably left 46 ratings behind (see `hw4-results.txt`, supplemental notes).
 
-## 1. After each customer group: smoke test, 1 VU, 1 iteration
+## Prerequisites (macOS)
 
-k6 has no `--once` flag (to be confirmed with `k6 run --help` once k6 is
-installed). The standard overrides are `--vus 1 --iterations 1`; on the command
-line they replace the `stages` from `options` for that run only.
+- k6 (`brew install k6`). The runs used k6 v2.4.0 (`official/k6-version.txt`).
+- Docker Desktop and the local shop image: `docker pull ghcr.io/grafana/quickpizza-local:latest`.
 
-Local first (repeat as often as needed):
+## Evidence
+
+| Folder / file | What | Script version | Result |
+| --- | --- | --- | --- |
+| `smoke/customer-local.txt`, `smoke/spike-local.txt` | 1 VU, 1 iteration, local | before 1f05ec2 | all checks pass, exit 0 |
+| `smoke/customer-auth-2vu-local.txt` | 2 VUs × 2 iterations, local: one register and login per VU | before 1f05ec2 | 78/78 checks, 36 requests, exit 0 |
+| `smoke/customer-public.txt`, `smoke/spike-public.txt` | 1 VU, 1 iteration, public site | a6ff916 | all checks pass, exit 0 |
+| `official/` | **Graded runs**: full profiles, public site, `--summary-mode=full` | a6ff916 | customer exit 99 (checks 83.73%, http_req_failed 18.18%); spike exit 0 |
+| `official/group-duration.txt` | customer `group_duration` per group, from the run's JSON | a6ff916 | browse menu slowest, avg 176.20 ms |
+| `official/rating-lifecycle.txt` | rating requests by method and status | a6ff916 | 62 POST 201; 46 PUT and 46 DELETE returned 403 |
+| `local/deletion-check-before-fix.txt`, `local/deletion-check-after-fix.txt` | 1 VU, local; a test-only copy swaps in a rating id the account does not own, as in the public 403s | old vs 1f05ec2 | old: "deleted rating is gone" passes after a failed DELETE; fixed: it fails |
+| `local/` (summaries, exit codes, group durations, rating lifecycle) | Full profiles against the local container | 1f05ec2 (final) | both exit 0; customer 1239/1239 checks, 68 ratings created and 68 deleted (204); spike 1772/1772 checks |
+
+The `*.k6.json` files (every metric sample) are only on the machine that ran the
+tests (`*.k6.json` is gitignored); the tables derived from them are committed.
+
+## Commands
+
+1-VU smoke test (local first, then public, after each change):
 
 ```
-docker run --rm -it -p 3333:3333 ghcr.io/grafana/quickpizza-local:latest
+docker run --rm -d --name qp-hw4 -p 3333:3333 ghcr.io/grafana/quickpizza-local:latest
 k6 run -e BASE_URL=http://localhost:3333 --vus 1 --iterations 1 --summary-mode=full hw4-customer.js
 ```
 
-Then once against the public site (required incremental verification, about a dozen requests):
+Full-profile local verification (what produced `local/`). Stop the container afterwards with
+`docker stop qp-hw4`.
 
 ```
-k6 run --vus 1 --iterations 1 --summary-mode=full hw4-customer.js
+k6 run -e BASE_URL=http://localhost:3333 --summary-mode=full --out json=testing/local/customer.k6.json hw4-customer.js > testing/local/customer-summary.txt 2>&1; echo $? > testing/local/customer-exit-code.txt
+k6 run -e BASE_URL=http://localhost:3333 --summary-mode=full hw4-spike.js > testing/local/spike-summary.txt 2>&1; echo $? > testing/local/spike-exit-code.txt
 ```
 
-Read: every check passes, each group appears in the summary, exit code 0 (`echo $?`).
-
-## 2. Controlled failures (local only)
-
-Slow recommendations (P95 threshold should fail, exit code 99):
+Official public runs, one after the other, once each (already done; do not repeat the customer run):
 
 ```
-docker run --rm -it -p 3333:3333 -e QUICKPIZZA_DELAY_RECOMMENDATIONS_API_PIZZA_POST=600ms ghcr.io/grafana/quickpizza-local:latest
+env -u BASE_URL k6 run --summary-mode=full --out json=testing/official/customer.k6.json hw4-customer.js
+env -u BASE_URL k6 run --summary-mode=full hw4-spike.js
 ```
 
-Flaky recommendations (error-rate and checks thresholds should fail, and body
-checks must not crash the iteration):
+Average `group_duration` per group from a JSON output file:
 
 ```
-docker run --rm -it -p 3333:3333 -e QUICKPIZZA_FAIL_RATE_RECOMMENDATIONS_API_PIZZA_POST=5 ghcr.io/grafana/quickpizza-local:latest
+jq -r 'select(.type=="Point" and .metric=="group_duration") | [.data.tags.group, .data.value] | @tsv' testing/local/customer.k6.json \
+  | awk -F'\t' '{s[$1]+=$2; n[$1]++} END {for (g in s) printf "%s\t%.2f ms avg over %d\n", g, s[g]/n[g], n[g]}'
 ```
 
-Run the script with `-e BASE_URL=http://localhost:3333` and the full `stages`
-(still within the VU limits above).
+Exit codes: 0 means every threshold passed; 99 means at least one threshold was crossed.
 
-## 3. Final runs (public site, once each)
+## Controlled failures (local only, not run)
 
-```
-k6 run --summary-mode=full hw4-customer.js
-k6 run --summary-mode=full hw4-spike.js
-```
+These Docker settings make the local shop slow or flaky, to watch thresholds fail:
+`-e QUICKPIZZA_DELAY_RECOMMENDATIONS_API_PIZZA_POST=600ms` (P95 threshold) or
+`-e QUICKPIZZA_FAIL_RATE_RECOMMENDATIONS_API_PIZZA_POST=5` (error-rate and checks
+thresholds). They were not needed for the homework and have not been run.
 
-Copy each end-of-test summary, exactly as printed, into `hw4-results.txt`.
+## Video run (spike, public site)
 
-## 4. Record what happened
-
-Paste the commands and real output into the AI log (`logs/`). Write your own
-observations; never invent results.
-
-## 5. Official runs, captured
-
-`zsh testing/run-official.sh` (from `hw4/`) runs the customer script, then the spike
-script, against the public site. It clears `BASE_URL` and `K6_*` variables first, so
-nothing can change the target or the stages. It saves into `testing/official-<timestamp>/`:
-`k6-version.txt`, `<name>-summary.txt` (as printed), `<name>-exit-code.txt` (0 or 99),
-and `customer.k6.json` (every metric sample, including `group_duration` for each group).
-
-Average `group_duration` per group from the JSON:
+Run once, during the recording:
 
 ```
-jq -r 'select(.type=="Point" and .metric=="group_duration") | [.data.tags.group, .data.value] | @tsv' testing/official-*/customer.k6.json \
-  | awk -F'\t' '{s[$1]+=$2; n[$1]++} END {for (g in s) printf "%s\t%.1f ms avg over %d\n", g, s[g]/n[g], n[g]}'
+env -u BASE_URL k6 run --summary-mode=full hw4-spike.js; echo "exit code: $?"
 ```

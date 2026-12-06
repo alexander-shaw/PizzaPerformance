@@ -26,9 +26,10 @@ CPT_S 422 Homework 4: k6 performance tests for QuickPizza. Work lives in `hw4/`;
 
 ## AI logs
 
-The student captures AI conversations: they export them and import them into
-`hw4/logs/` with their own tool. Agents do not create, reconstruct or audit log
-content unless asked, and never fabricate conversations or test results.
+The student exports each AI conversation and keeps it as one Markdown file per
+session in `hw4/logs/` (`session-1.md`, `session-2.md`, ...). Agents do not create,
+reconstruct or audit log content unless asked, and never fabricate conversations or
+test results.
 Log files and raw exports stay local (gitignored, public repo); nothing in
 `hw4/logs/` is committed unless the student approves publishing it.
 

@@ -75,8 +75,8 @@ thresholds). They were not needed for the homework and have not been run.
 
 ## Video run (spike, public site)
 
-Run once, during the recording:
+Run once, during the recording, from the project root (where IntelliJ's terminal opens):
 
 ```
-env -u BASE_URL k6 run --summary-mode=full hw4-spike.js; echo "exit code: $?"
+env -u BASE_URL k6 run --summary-mode=full hw4/hw4-spike.js; echo "exit code: $?"
 ```

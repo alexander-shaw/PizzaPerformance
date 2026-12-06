@@ -13,6 +13,9 @@ const BASE_URL = __ENV.BASE_URL || 'https://quickpizza.grafana.com';
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 export const options = {
+  // With stages, vus is the number of VUs the test starts with: 0, so the first stage
+  // ramps from 0 (k6 would otherwise start at 1).
+  vus: 0,
   // Stages: how the number of VUs changes over time (average load, 100 s in total).
   stages: [
     { duration: '20s', target: 5 }, // ramp up from 0 to 5 VUs

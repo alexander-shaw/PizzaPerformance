@@ -23,6 +23,14 @@ export const options = {
     { duration: '20s', target: 2 },  // quiet again at 2 VUs
     { duration: '10s', target: 0 },  // ramp down to 0 (10 s is our choice; not given)
   ],
+  // Thresholds: the requirements. If any one is broken, the whole test FAILS.
+  thresholds: {
+    http_req_duration: ['p(95)<1000'], // 95% of requests faster than 1000 ms, even in the rush
+    http_req_failed: ['rate<0.01'],    // fewer than 1% of requests fail
+    checks: ['rate>0.99'],             // more than 99% of checks pass
+  },
+  // p(99) is not in the default summary; list the stats to show, p(99) included.
+  summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],
 };
 
 // The default function is one ITERATION.

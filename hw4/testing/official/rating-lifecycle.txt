@@ -1,0 +1,8 @@
+Rating lifecycle requests in the official public customer run (from testing/official/customer.k6.json, http_reqs samples; the JSON itself is not committed)
+count  method  status  endpoint
+   16  DELETE  204     /api/ratings/{id}
+   46  DELETE  403     /api/ratings/{id}
+  124  GET     200     /api/ratings
+   62  POST    201     /api/ratings
+   16  PUT     200     /api/ratings/{id}
+   46  PUT     403     /api/ratings/{id}

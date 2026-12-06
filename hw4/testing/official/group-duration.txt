@@ -1,0 +1,8 @@
+group_duration per group (ms), from customer.k6.json; p95 by nearest rank
+group                    n       avg       med       p95       max
+browse menu             62    176.20    121.00    528.04    692.13
+recommend               62    150.48    148.38    244.37    270.88
+rate                    62     95.35     86.12    132.61    169.48
+review my ratings       62     64.20     59.32     91.22    141.72
+change my mind          62     71.50     58.52    149.40    428.32
+remove rating           62    135.06    118.79    205.89    224.69

@@ -36,6 +36,15 @@ export const options = {
 // The default function is one ITERATION.
 // Each VU runs it again and again until the test ends.
 export default function () {
+  // QuickPizza wants an Authorization header on every API call.
+  // The anonymous token from class: no registration or login needed.
+  const params = {
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'token abcdef0123456789',
+    },
+  };
+
   // Think time: a real user pauses between actions.
   sleep(1);
 }
